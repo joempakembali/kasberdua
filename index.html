@@ -189,7 +189,9 @@
         <div class="bg-stone-900 text-white rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between text-stone-400 text-xs mb-1.5">
             <span>Total Saldo Utuh</span>
-            <span id="filter-period-label" class="text-[11px] text-stone-300 bg-stone-800 px-2 py-0.5 rounded-md">Semua Waktu</span>
+            <button type="button" onclick="openAdjustBalanceModal()" class="text-[11px] text-amber-300 hover:text-amber-200 bg-stone-800 hover:bg-stone-700 px-2 py-0.5 rounded-md transition cursor-pointer">
+              Edit Saldo
+            </button>
           </div>
           <div id="stat-balance" class="text-2xl font-bold tracking-tight tabular-nums">Rp 0</div>
           <div id="stat-count" class="text-[11px] text-stone-400 mt-2">Gabungan seluruh pos rekening</div>
@@ -216,14 +218,19 @@
 
       <!-- Pos Rekening / Kantong Saldo -->
       <section class="bg-white border border-stone-200 rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
           <div>
             <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Rincian Pos Rekening / Saldo</h3>
             <p class="text-[11px] text-stone-500 mt-0.5">Maksimal 5 pos yang terakumulasi ke Total Saldo Utuh</p>
           </div>
-          <button onclick="openPocketsModal()" class="text-xs font-medium text-stone-700 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
-            + Kelola Pos
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="openAdjustBalanceModal()" class="text-xs font-medium text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+              Sesuaikan Saldo
+            </button>
+            <button onclick="openPocketsModal()" class="text-xs font-medium text-stone-700 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+              + Kelola Pos
+            </button>
+          </div>
         </div>
         <div id="pockets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </section>
@@ -319,6 +326,7 @@
               <option value="all">Semua Jenis</option>
               <option value="income">Uang Masuk</option>
               <option value="expense">Uang Keluar</option>
+              <option value="adjustment">Koreksi Saldo</option>
             </select>
             <select id="filter-actor" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Anggota</option>
@@ -335,6 +343,51 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- Modal Koreksi / Edit Saldo -->
+  <div id="adjust-balance-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 rounded-2xl w-full max-w-md p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-stone-900">Sesuaikan / Koreksi Saldo</h3>
+        <button onclick="closeAdjustBalanceModal()" class="text-stone-400 hover:text-stone-700 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-stone-500 mb-4 leading-relaxed">
+        Samakan saldo aplikasi dengan saldo asli di rekening/kantong. Selisihnya akan tercatat sebagai <strong>Penyesuaian Saldo</strong> tanpa mengubah total uang masuk/keluar bulanan.
+      </p>
+
+      <form id="adjust-balance-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Target Pos Rekening</label>
+          <select id="adj-pocket" onchange="updateAdjustPreview()" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-3 flex items-center justify-between text-xs">
+          <span class="text-stone-500">Saldo di Aplikasi Saat Ini:</span>
+          <span id="adj-current-balance" class="font-bold text-stone-900 tabular-nums">Rp 0</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Saldo Asli Saat Ini (Rp)</label>
+          <input type="text" id="adj-target-balance" inputmode="numeric" required oninput="formatAdjInputAndPreview()" placeholder="0" class="w-full px-3.5 py-2.5 text-sm font-semibold tabular-nums border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl p-3 flex items-center justify-between text-xs">
+          <span class="text-amber-900">Selisih Koreksi:</span>
+          <span id="adj-diff-preview" class="font-bold text-amber-950 tabular-nums">Rp 0</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Catatan Koreksi (Opsional)</label>
+          <input type="text" id="adj-note" placeholder="Contoh: Samakan saldo rekening BCA" class="w-full px-3.5 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAdjustBalanceModal()" class="px-4 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer">Batal</button>
+          <button type="submit" id="btn-save-adjust" class="px-4 py-2 text-xs font-medium bg-stone-900 text-white hover:bg-stone-800 rounded-xl cursor-pointer">Terapkan Saldo</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Modal Pengaturan Anggota -->
@@ -438,6 +491,7 @@
     let transactions = [];
     let currentTxType = 'expense';
     let unsubscribeTx = null;
+    let latestPocketBalances = {};
 
     const DEFAULT_POCKETS = [
       { id: 'pos_1', name: 'Kas Utama' },
@@ -484,6 +538,15 @@
       const n = Number(num) || 0;
       const prefix = n < 0 ? '-Rp ' : 'Rp ';
       return prefix + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function parseSignedNumericInput(str) {
+      if (!str) return 0;
+      const isNegative = str.trim().startsWith('-');
+      const digits = str.replace(/\D/g, '');
+      if (!digits) return 0;
+      const val = Number(digits);
+      return isNegative ? -val : val;
     }
 
     function getLocalToday() {
@@ -766,11 +829,14 @@
     window.editTx = (id) => {
       const tx = transactions.find(t => t.id === id);
       if (!tx) return;
+      if (tx.type === 'adjustment') {
+        alert('Transaksi koreksi saldo lebih baik dihapus lalu disesuaikan ulang melalui tombol "Sesuaikan Saldo" agar perhitungan akurat.');
+        return;
+      }
       document.getElementById('tx-id').value = tx.id;
       setTxType(tx.type);
       document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('id-ID');
 
-      // Cek apakah kategori bawaan atau kustom
       const isStandard = CATEGORIES[tx.type].includes(tx.category);
       if (isStandard) {
         document.getElementById('tx-category').value = tx.category;
@@ -843,39 +909,29 @@
       const typeFilter = document.getElementById('filter-type').value;
       const actorFilter = document.getElementById('filter-actor').value;
 
-      const labelEl = document.getElementById('filter-period-label');
-      if (monthFilter === 'all') {
-        labelEl.textContent = 'Semua Waktu';
-      } else {
-        const [y, mo] = monthFilter.split('-');
-        labelEl.textContent = new Date(y, Number(mo) - 1).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
-      }
-
-      // Hitung saldo masing-masing pos (mengikuti filter bulan & anggota jika dipilih)
-      const pocketBalances = {};
-      pockets.forEach(p => {
-        pocketBalances[p.id] = { id: p.id, name: p.name, balance: 0, income: 0, expense: 0 };
-      });
       const defaultPocketId = pockets[0] ? pockets[0].id : 'pos_1';
 
+      // Saldo real-time keseluruhan per pos (tidak dipotong filter bulan agar saldo pos tetap sesuai kenyataan)
+      const allTimePocketBalances = {};
+      pockets.forEach(p => {
+        allTimePocketBalances[p.id] = { id: p.id, name: p.name, balance: 0 };
+      });
       transactions.forEach(t => {
-        if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return;
-        if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return;
-
-        const targetPocket = (t.pocketId && pocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+        const targetPocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
         const amt = Number(t.amount) || 0;
         if (t.type === 'income') {
-          pocketBalances[targetPocket].income += amt;
-          pocketBalances[targetPocket].balance += amt;
-        } else {
-          pocketBalances[targetPocket].expense += amt;
-          pocketBalances[targetPocket].balance -= amt;
+          allTimePocketBalances[targetPocket].balance += amt;
+        } else if (t.type === 'expense') {
+          allTimePocketBalances[targetPocket].balance -= amt;
+        } else if (t.type === 'adjustment') {
+          allTimePocketBalances[targetPocket].balance += amt;
         }
       });
+      latestPocketBalances = allTimePocketBalances;
 
       // Render kartu Pos Rekening
       const pocketsGrid = document.getElementById('pockets-grid');
-      pocketsGrid.innerHTML = Object.values(pocketBalances).map(p => {
+      pocketsGrid.innerHTML = Object.values(allTimePocketBalances).map(p => {
         const isSelected = pocketFilter === p.id;
         return `
           <div onclick="togglePocketFilter('${p.id}')" class="p-3.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 hover:bg-stone-100/80 border-stone-200/80 text-stone-900'}">
@@ -891,7 +947,7 @@
       // Filter riwayat transaksi lengkap
       const filtered = transactions.filter(t => {
         if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return false;
-        const effectivePocket = (t.pocketId && pocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+        const effectivePocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
         if (pocketFilter !== 'all' && effectivePocket !== pocketFilter) return false;
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
         if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return false;
@@ -915,7 +971,7 @@
           income += amt;
           incCount++;
           if (memberMap[t.actorEmail]) memberMap[t.actorEmail].income += amt;
-        } else {
+        } else if (t.type === 'expense') {
           expense += amt;
           expCount++;
           if (memberMap[t.actorEmail]) memberMap[t.actorEmail].expense += amt;
@@ -924,8 +980,10 @@
       });
 
       // Total Saldo Utuh = akumulasi seluruh pos (atau pos terfilter jika filter pos aktif)
-      const totalAllPockets = Object.values(pocketBalances).reduce((sum, item) => sum + item.balance, 0);
-      const displayedBalance = pocketFilter === 'all' ? totalAllPockets : (income - expense);
+      const totalAllPockets = Object.values(allTimePocketBalances).reduce((sum, item) => sum + item.balance, 0);
+      const displayedBalance = pocketFilter === 'all'
+        ? totalAllPockets
+        : (allTimePocketBalances[pocketFilter]?.balance || 0);
 
       document.getElementById('stat-balance').textContent = formatRp(displayedBalance);
       document.getElementById('stat-count').textContent = pocketFilter === 'all'
@@ -979,17 +1037,29 @@
 
       listEl.innerHTML = filtered.map(t => {
         const isInc = t.type === 'income';
+        const isAdj = t.type === 'adjustment';
         const dateFormatted = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
         const currentPocketObj = pockets.find(p => p.id === t.pocketId);
         const pocketLabel = currentPocketObj ? currentPocketObj.name : (t.pocketName || pockets[0]?.name || 'Kas Utama');
+
+        let amountColor = isInc ? 'text-emerald-700' : 'text-rose-600';
+        let signPrefix = isInc ? '+' : '-';
+        let displayAmt = formatRp(Number(t.amount) || 0);
+
+        if (isAdj) {
+          const signedVal = Number(t.amount) || 0;
+          amountColor = signedVal >= 0 ? 'text-amber-800' : 'text-amber-700';
+          signPrefix = signedVal >= 0 ? '+ Koreksi' : '- Koreksi';
+          displayAmt = formatRp(Math.abs(signedVal));
+        }
 
         return `
           <div class="p-4 sm:px-5 hover:bg-stone-50/80 transition flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(t.note)}</span>
-                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">${escapeHtml(t.category)}</span>
-                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/60">${escapeHtml(pocketLabel)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md ${isAdj ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'}">${escapeHtml(t.category)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-50 text-stone-600 border border-stone-200/70">${escapeHtml(pocketLabel)}</span>
               </div>
               <div class="text-[11px] text-stone-400 mt-1 flex items-center gap-2">
                 <span>${dateFormatted}</span>
@@ -1000,16 +1070,18 @@
 
             <div class="flex items-center gap-3 shrink-0">
               <div class="text-right">
-                <div class="text-sm font-bold tabular-nums ${isInc ? 'text-emerald-700' : 'text-rose-600'}">
-                  ${isInc ? '+' : '-'} ${formatRp(t.amount)}
+                <div class="text-sm font-bold tabular-nums ${amountColor}">
+                  ${isAdj ? `${signPrefix} ${displayAmt}` : `${signPrefix} ${displayAmt}`}
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <button onclick="editTx('${t.id}')" title="Edit" class="p-1.5 text-stone-400 hover:text-stone-900 rounded-lg hover:bg-stone-200/60 transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                  </svg>
-                </button>
+                ${!isAdj ? `
+                  <button onclick="editTx('${t.id}')" title="Edit" class="p-1.5 text-stone-400 hover:text-stone-900 rounded-lg hover:bg-stone-200/60 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                  </button>
+                ` : ''}
                 <button onclick="deleteTx('${t.id}')" title="Hapus" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -1027,6 +1099,105 @@
       filterSelect.value = (filterSelect.value === pocketId) ? 'all' : pocketId;
       renderDashboard();
     };
+
+    // Modal Koreksi / Edit Saldo
+    window.openAdjustBalanceModal = () => {
+      const select = document.getElementById('adj-pocket');
+      select.innerHTML = '';
+      pockets.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        select.appendChild(opt);
+      });
+
+      const activeFilterPocket = document.getElementById('filter-pocket').value;
+      if (activeFilterPocket !== 'all' && pockets.some(p => p.id === activeFilterPocket)) {
+        select.value = activeFilterPocket;
+      }
+
+      document.getElementById('adj-target-balance').value = '';
+      document.getElementById('adj-note').value = '';
+      updateAdjustPreview();
+      document.getElementById('adjust-balance-modal').classList.remove('hidden');
+    };
+
+    window.closeAdjustBalanceModal = () => {
+      document.getElementById('adjust-balance-modal').classList.add('hidden');
+    };
+
+    window.updateAdjustPreview = () => {
+      const pocketId = document.getElementById('adj-pocket').value;
+      const currentBal = latestPocketBalances[pocketId]?.balance || 0;
+      document.getElementById('adj-current-balance').textContent = formatRp(currentBal);
+
+      const rawTarget = document.getElementById('adj-target-balance').value;
+      if (rawTarget.trim() === '' || rawTarget.trim() === '-') {
+        document.getElementById('adj-diff-preview').textContent = 'Rp 0';
+        return;
+      }
+      const targetBal = parseSignedNumericInput(rawTarget);
+      const diff = targetBal - currentBal;
+      const sign = diff > 0 ? '+' : '';
+      document.getElementById('adj-diff-preview').textContent = `${sign}${formatRp(diff)}`;
+    };
+
+    window.formatAdjInputAndPreview = () => {
+      const input = document.getElementById('adj-target-balance');
+      const isNegative = input.value.trim().startsWith('-');
+      const digits = input.value.replace(/\D/g, '');
+      if (!digits) {
+        input.value = isNegative ? '-' : '';
+      } else {
+        input.value = (isNegative ? '-' : '') + Number(digits).toLocaleString('id-ID');
+      }
+      updateAdjustPreview();
+    };
+
+    document.getElementById('adjust-balance-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pocketId = document.getElementById('adj-pocket').value;
+      const pocketObj = pockets.find(p => p.id === pocketId);
+      const currentBal = latestPocketBalances[pocketId]?.balance || 0;
+      const targetBal = parseSignedNumericInput(document.getElementById('adj-target-balance').value);
+      const diff = targetBal - currentBal;
+
+      if (diff === 0) {
+        alert('Saldo sudah sama dengan nominal saat ini.');
+        return;
+      }
+
+      const currentEmail = (currentUser.email || '').toLowerCase();
+      const memberObj = (roomConfig.members || []).find(m => m.email.toLowerCase() === currentEmail);
+      const customNote = document.getElementById('adj-note').value.trim();
+
+      const btn = document.getElementById('btn-save-adjust');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        await addDoc(collection(db, 'kasberdua_transactions'), {
+          type: 'adjustment',
+          amount: diff,
+          category: 'Penyesuaian Saldo',
+          pocketId,
+          pocketName: pocketObj ? pocketObj.name : 'Kas Utama',
+          date: getLocalToday(),
+          note: customNote || `Koreksi saldo ke ${formatRp(targetBal)}`,
+          actorEmail: currentUser.email || '',
+          actorName: memberObj ? memberObj.name : (currentUser.displayName || currentUser.email),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          clientTimestamp: Date.now()
+        });
+        closeAdjustBalanceModal();
+      } catch (err) {
+        alert('Gagal menyimpan penyesuaian saldo: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Terapkan Saldo';
+      }
+    });
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1169,15 +1340,18 @@
         return;
       }
       const headers = ['Tanggal', 'Jenis', 'Pos Rekening', 'Kategori', 'Nominal', 'Keterangan', 'Oleh'];
-      const rows = transactions.map(t => [
-        t.date,
-        t.type === 'income' ? 'Masuk' : 'Keluar',
-        `"${(t.pocketName || 'Kas Utama').replace(/"/g, '""')}"`,
-        `"${(t.category || '').replace(/"/g, '""')}"`,
-        t.amount,
-        `"${(t.note || '').replace(/"/g, '""')}"`,
-        `"${(t.actorName || t.actorEmail || '').replace(/"/g, '""')}"`
-      ]);
+      const rows = transactions.map(t => {
+        const jenisLabel = t.type === 'income' ? 'Masuk' : (t.type === 'adjustment' ? 'Koreksi Saldo' : 'Keluar');
+        return [
+          t.date,
+          jenisLabel,
+          `"${(t.pocketName || 'Kas Utama').replace(/"/g, '""')}"`,
+          `"${(t.category || '').replace(/"/g, '""')}"`,
+          t.amount,
+          `"${(t.note || '').replace(/"/g, '""')}"`,
+          `"${(t.actorName || t.actorEmail || '').replace(/"/g, '""')}"`
+        ];
+      });
       const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
