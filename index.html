@@ -245,8 +245,14 @@
           <div id="member-stats" class="space-y-3 text-xs"></div>
         </div>
         <div class="bg-white border border-stone-200 rounded-2xl p-5">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Pengeluaran Terbesar</h3>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Pengeluaran Terbesar</h3>
+            <button type="button" id="btn-toggle-other-cats" onclick="toggleOtherExpensesBreakdown()" class="hidden text-[11px] font-medium text-stone-700 hover:text-stone-950 bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-md transition cursor-pointer">
+              Lihat Lainnya
+            </button>
+          </div>
           <div id="top-categories" class="space-y-2.5 text-xs"></div>
+          <div id="other-categories-panel" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-2 text-xs"></div>
         </div>
       </section>
 
@@ -385,6 +391,9 @@
               <option value="expense">Uang Keluar</option>
               <option value="transfer">Pindah Pos</option>
               <option value="adjustment">Koreksi Saldo</option>
+            </select>
+            <select id="filter-category" onchange="handleCategoryFilterChange()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
+              <option value="all">Semua Kategori</option>
             </select>
             <select id="filter-actor" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Anggota</option>
@@ -560,6 +569,7 @@
     let unsubscribeCustomCats = null;
     let latestPocketBalances = {};
     let customCategories = { expense: [], income: [] };
+    let showOtherExpensesDetail = false;
 
     const CUSTOM_CAT_STORAGE_KEY = 'kasberdua_custom_categories_v1';
 
@@ -590,6 +600,20 @@
         'Lainnya'
       ]
     };
+
+    function getAllDefaultCategoryNames() {
+      const seen = new Set();
+      const out = [];
+      [...(CATEGORIES.expense || []), ...(CATEGORIES.income || [])].forEach(cat => {
+        if (cat === 'Lainnya') return;
+        const key = cat.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(cat);
+        }
+      });
+      return out;
+    }
 
     function normalizeCustomCatList(list, type) {
       const baseSet = new Set((CATEGORIES[type] || []).map(x => x.toLowerCase()));
@@ -671,6 +695,87 @@
       toggleCustomCategory();
     }
 
+    function updateCategoryFilterOptions() {
+      const select = document.getElementById('filter-category');
+      if (!select) return;
+      const currentVal = select.value;
+
+      const defaultNames = getAllDefaultCategoryNames();
+      const defaultKeyMap = new Map(defaultNames.map(c => [c.toLowerCase(), c]));
+
+      const customNames = normalizeCustomCatList(
+        [...(customCategories.expense || []), ...(customCategories.income || [])],
+        'expense'
+      );
+      const customKeyMap = new Map(customNames.map(c => [c.toLowerCase(), c]));
+
+      const usedStandardKeys = new Set();
+      const usedCustomKeys = new Set();
+
+      customNames.forEach(c => usedCustomKeys.add(c.toLowerCase()));
+
+      transactions.forEach(t => {
+        const rawCat = String(t.category || '').trim();
+        if (!rawCat || rawCat === 'Lainnya' || rawCat === 'Pindah Pos' || rawCat === 'Penyesuaian Saldo') return;
+        const key = rawCat.toLowerCase();
+        if (defaultKeyMap.has(key)) {
+          usedStandardKeys.add(key);
+        } else if (!usedCustomKeys.has(key)) {
+          usedCustomKeys.add(key);
+          customKeyMap.set(key, rawCat);
+        }
+      });
+
+      const activeStandardList = defaultNames.filter(c => usedStandardKeys.has(c.toLowerCase()));
+      const activeCustomList = Array.from(usedCustomKeys).map(k => customKeyMap.get(k));
+
+      select.innerHTML = '<option value="all">Semua Kategori</option>';
+
+      activeStandardList.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+
+      if (activeCustomList.length > 0) {
+        const divider = document.createElement('option');
+        divider.value = '__divider__';
+        divider.textContent = '──────────';
+        divider.disabled = true;
+        select.appendChild(divider);
+
+        activeCustomList.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          select.appendChild(opt);
+        });
+      }
+
+      if (currentVal && currentVal !== 'all') {
+        const matched = Array.from(select.options).find(
+          o => !o.disabled && o.value.toLowerCase() === String(currentVal).toLowerCase()
+        );
+        select.value = matched ? matched.value : 'all';
+      } else {
+        select.value = 'all';
+      }
+    }
+
+    window.handleCategoryFilterChange = () => {
+      const select = document.getElementById('filter-category');
+      if (select.value === '__divider__') {
+        select.value = 'all';
+      }
+      renderDashboard();
+    };
+
+    window.toggleOtherExpensesBreakdown = () => {
+      showOtherExpensesDetail = !showOtherExpensesDetail;
+      renderDashboard();
+    };
+
     async function saveCustomCategory(type, newCat) {
       const clean = String(newCat || '').trim();
       if (!clean) return;
@@ -688,6 +793,7 @@
         [type]: currentList
       };
       writeLocalCustomCategories(customCategories);
+      updateCategoryFilterOptions();
 
       try {
         await setDoc(doc(db, 'kasberdua_meta', 'custom_categories'), {
@@ -933,6 +1039,7 @@
 
       customCategories = readLocalCustomCategories();
       setTxType('expense');
+      updateCategoryFilterOptions();
 
       if (unsubscribeCustomCats) unsubscribeCustomCats();
       unsubscribeCustomCats = onSnapshot(doc(db, 'kasberdua_meta', 'custom_categories'), (snap) => {
@@ -951,6 +1058,7 @@
           const prevVal = document.getElementById('tx-category').value;
           populateCategorySelect(currentTxType, prevVal);
         }
+        updateCategoryFilterOptions();
       }, (_) => {});
 
       if (unsubscribeTx) unsubscribeTx();
@@ -1002,6 +1110,7 @@
         }
 
         updateMonthFilterOptions();
+        updateCategoryFilterOptions();
         renderDashboard();
       }, (err) => {
         console.error(err);
@@ -1308,6 +1417,7 @@
       const monthFilter = document.getElementById('filter-month').value;
       const pocketFilter = document.getElementById('filter-pocket').value;
       const typeFilter = document.getElementById('filter-type').value;
+      const categoryFilter = document.getElementById('filter-category')?.value || 'all';
       const actorFilter = document.getElementById('filter-actor').value;
       const dateFrom = document.getElementById('filter-date-from').value;
       const dateTo = document.getElementById('filter-date-to').value;
@@ -1381,6 +1491,9 @@
         }
 
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+        if (categoryFilter !== 'all' && categoryFilter !== '__divider__') {
+          if (String(t.category || '').toLowerCase() !== categoryFilter.toLowerCase()) return false;
+        }
         if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return false;
 
         if (searchQuery) {
@@ -1404,6 +1517,7 @@
       let expCount = 0;
       const memberMap = {};
       const catMap = {};
+      const catTxMap = {};
 
       (roomConfig.members || []).forEach(m => {
         memberMap[m.email] = { name: m.name, income: 0, expense: 0 };
@@ -1419,7 +1533,14 @@
           expense += amt;
           expCount++;
           if (memberMap[t.actorEmail]) memberMap[t.actorEmail].expense += amt;
-          catMap[t.category] = (catMap[t.category] || 0) + amt;
+          const catName = String(t.category || 'Lainnya').trim() || 'Lainnya';
+          catMap[catName] = (catMap[catName] || 0) + amt;
+          if (!catTxMap[catName]) catTxMap[catName] = [];
+          catTxMap[catName].push({
+            note: String(t.note || '').trim() || catName,
+            amount: amt,
+            date: t.date || ''
+          });
         }
       });
 
@@ -1469,11 +1590,20 @@
       }).join('');
 
       const topCatEl = document.getElementById('top-categories');
-      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const toggleOtherBtn = document.getElementById('btn-toggle-other-cats');
+      const otherPanelEl = document.getElementById('other-categories-panel');
+
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const topFourCats = sortedCats.slice(0, 4);
+      const remainingCats = sortedCats.slice(4);
+
       if (sortedCats.length === 0) {
         topCatEl.innerHTML = '<p class="text-stone-400 text-xs py-4 text-center">Belum ada data pengeluaran.</p>';
+        toggleOtherBtn.classList.add('hidden');
+        otherPanelEl.classList.add('hidden');
+        otherPanelEl.innerHTML = '';
       } else {
-        topCatEl.innerHTML = sortedCats.map(([cat, val]) => {
+        topCatEl.innerHTML = topFourCats.map(([cat, val]) => {
           const pct = expense > 0 ? Math.round((val / expense) * 100) : 0;
           return `
             <div>
@@ -1487,6 +1617,54 @@
             </div>
           `;
         }).join('');
+
+        if (remainingCats.length > 0) {
+          const otherTotal = remainingCats.reduce((sum, [, val]) => sum + val, 0);
+          const otherPct = expense > 0 ? Math.round((otherTotal / expense) * 100) : 0;
+
+          toggleOtherBtn.classList.remove('hidden');
+          toggleOtherBtn.textContent = showOtherExpensesDetail
+            ? `Sembunyikan Lainnya (${otherPct}%)`
+            : `Lainnya (${otherPct}%)`;
+
+          if (showOtherExpensesDetail) {
+            const detailItemsHtml = remainingCats.map(([cat, val]) => {
+              const catPct = expense > 0 ? Math.round((val / expense) * 100) : 0;
+              const items = catTxMap[cat] || [];
+              const itemLabels = items.slice(0, 4).map(it => `${escapeHtml(it.note)} (${formatRp(it.amount)})`);
+              const extraCount = items.length > 4 ? ` +${items.length - 4} item lain` : '';
+              return `
+                <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200/70">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-stone-800">${escapeHtml(cat)} <span class="text-[10px] font-normal text-stone-500">(${items.length}x)</span></span>
+                    <span class="font-semibold tabular-nums text-stone-900">${formatRp(val)} <span class="text-stone-400 font-normal">(${catPct}%)</span></span>
+                  </div>
+                  <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">
+                    Termasuk: ${itemLabels.join(', ')}${extraCount}
+                  </p>
+                </div>
+              `;
+            }).join('');
+
+            otherPanelEl.innerHTML = `
+              <div class="flex items-center justify-between text-[11px] text-stone-500 mb-1">
+                <span>Rincian di luar 4 kategori teratas</span>
+                <span class="font-semibold text-stone-800 tabular-nums">${formatRp(otherTotal)} (${otherPct}%)</span>
+              </div>
+              <div class="space-y-2">
+                ${detailItemsHtml}
+              </div>
+            `;
+            otherPanelEl.classList.remove('hidden');
+          } else {
+            otherPanelEl.classList.add('hidden');
+            otherPanelEl.innerHTML = '';
+          }
+        } else {
+          toggleOtherBtn.classList.add('hidden');
+          otherPanelEl.classList.add('hidden');
+          otherPanelEl.innerHTML = '';
+        }
       }
 
       const listEl = document.getElementById('tx-list');
