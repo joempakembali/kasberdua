@@ -238,7 +238,10 @@
       <!-- Member Breakdown & Top Categories -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white border border-stone-200 rounded-2xl p-5">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Ringkasan Per Anggota</h3>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Ringkasan Per Anggota</h3>
+            <span id="member-diff-badge" class="text-[11px] font-medium text-stone-500"></span>
+          </div>
           <div id="member-stats" class="space-y-3 text-xs"></div>
         </div>
         <div class="bg-white border border-stone-200 rounded-2xl p-5">
@@ -258,48 +261,90 @@
           <input type="hidden" id="tx-id" />
 
           <!-- Type Switcher -->
-          <div class="grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-xl">
+          <div class="grid grid-cols-3 gap-2 p-1 bg-stone-100 rounded-xl">
             <button type="button" id="type-expense-btn" onclick="setTxType('expense')" class="py-2 text-xs font-semibold rounded-lg bg-white text-rose-600 shadow-sm transition cursor-pointer">
               - Uang Keluar
             </button>
             <button type="button" id="type-income-btn" onclick="setTxType('income')" class="py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">
               + Uang Masuk
             </button>
+            <button type="button" id="type-transfer-btn" onclick="setTxType('transfer')" class="py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">
+              ↔ Pindah Pos
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Nominal (Rp)</label>
-              <input type="text" id="tx-amount" inputmode="numeric" required placeholder="0" class="w-full px-3.5 py-2.5 text-sm font-semibold tabular-nums border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Pos Rekening</label>
-              <select id="tx-pocket" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Tanggal</label>
-              <input type="date" id="tx-date" required class="w-full min-w-0 max-w-full px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
-              <select id="tx-category" onchange="toggleCustomCategory()" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
-              <!-- Input Kategori Kustom saat memilih "Lainnya" -->
-              <div id="custom-category-wrap" class="hidden mt-2">
-                <input type="text" id="tx-custom-category" placeholder="Ketik nama kategori sendiri..." class="w-full px-3.5 py-2 text-sm border border-stone-300 bg-stone-50 focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <!-- Standard Expense / Income Fields -->
+          <div id="standard-tx-fields" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Nominal (Rp)</label>
+                <input type="text" id="tx-amount" inputmode="numeric" required placeholder="0" class="w-full px-3.5 py-2.5 text-sm font-semibold tabular-nums border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Pos Rekening</label>
+                <select id="tx-pocket" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Tanggal</label>
+                <input type="date" id="tx-date" required class="w-full min-w-0 max-w-full px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
               </div>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
+                <select id="tx-category" onchange="toggleCustomCategory()" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+                <!-- Input Kategori Kustom saat memilih "Lainnya" -->
+                <div id="custom-category-wrap" class="hidden mt-2">
+                  <input type="text" id="tx-custom-category" placeholder="Ketik nama kategori sendiri..." class="w-full px-3.5 py-2 text-sm border border-stone-300 bg-stone-50 focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Oleh Siapa</label>
+                <select id="tx-actor" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              </div>
+            </div>
+
             <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Oleh Siapa</label>
-              <select id="tx-actor" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Keterangan / Catatan</label>
+              <input type="text" id="tx-note" required placeholder="Contoh: Belanja bulanan, DP klien, Makan malam..." class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">Keterangan / Catatan</label>
-            <input type="text" id="tx-note" required placeholder="Contoh: Belanja bulanan, DP klien, Makan malam..." class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <!-- Transfer Antar Pos Fields -->
+          <div id="transfer-tx-fields" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Nominal Pindah (Rp)</label>
+                <input type="text" id="trf-amount" inputmode="numeric" placeholder="0" class="w-full px-3.5 py-2.5 text-sm font-semibold tabular-nums border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Tanggal</label>
+                <input type="date" id="trf-date" class="w-full min-w-0 max-w-full px-3.5 py-2.5 text-sm text-stone-900 bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Dari Pos Asal</label>
+                <select id="trf-from-pocket" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Ke Pos Tujuan</label>
+                <select id="trf-to-pocket" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Oleh Siapa</label>
+                <select id="trf-actor" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">Catatan (Opsional)</label>
+                <input type="text" id="trf-note" placeholder="Contoh: Pindah ke tabungan, Top up e-wallet..." class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+            </div>
           </div>
 
           <button type="submit" id="btn-submit-tx" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-3 px-4 rounded-xl transition cursor-pointer">
@@ -310,11 +355,23 @@
 
       <!-- Filters & Transaction List -->
       <section class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
-        <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-bold text-stone-900">Riwayat Transaksi</h2>
-            <p class="text-xs text-stone-500">Diurutkan otomatis dari tanggal terbaru</p>
+        <div class="p-5 border-b border-stone-100 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-stone-900">Riwayat Transaksi</h2>
+              <p class="text-xs text-stone-500">Diurutkan otomatis dari tanggal terbaru</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 sm:w-56">
+                <input type="text" id="filter-search" oninput="renderDashboard()" placeholder="Cari keterangan, kategori..." class="w-full text-xs border border-stone-200 rounded-lg pl-3 pr-7 py-1.5 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900" />
+                <button type="button" id="btn-clear-search" onclick="clearSearchAndDates()" title="Reset Pencarian & Tanggal" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs cursor-pointer">&times;</button>
+              </div>
+              <button onclick="exportCSV()" class="sm:hidden text-xs font-medium text-stone-700 bg-stone-100 px-2.5 py-1.5 rounded-lg">
+                CSV
+              </button>
+            </div>
           </div>
+
           <div class="flex flex-wrap items-center gap-2">
             <select id="filter-month" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Bulan</option>
@@ -326,14 +383,23 @@
               <option value="all">Semua Jenis</option>
               <option value="income">Uang Masuk</option>
               <option value="expense">Uang Keluar</option>
+              <option value="transfer">Pindah Pos</option>
               <option value="adjustment">Koreksi Saldo</option>
             </select>
             <select id="filter-actor" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Anggota</option>
             </select>
-            <button onclick="exportCSV()" class="sm:hidden text-xs font-medium text-stone-700 bg-stone-100 px-2.5 py-1.5 rounded-lg">
-              CSV
-            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div class="flex items-center gap-2 bg-stone-50 border border-stone-200/80 rounded-lg px-2.5 py-1">
+              <span class="text-[11px] text-stone-500 shrink-0">Dari</span>
+              <input type="date" id="filter-date-from" onchange="renderDashboard()" class="text-xs bg-transparent text-stone-800 focus:outline-none py-0.5" />
+            </div>
+            <div class="flex items-center gap-2 bg-stone-50 border border-stone-200/80 rounded-lg px-2.5 py-1">
+              <span class="text-[11px] text-stone-500 shrink-0">Sampai</span>
+              <input type="date" id="filter-date-to" onchange="renderDashboard()" class="text-xs bg-transparent text-stone-800 focus:outline-none py-0.5" />
+            </div>
           </div>
         </div>
 
@@ -561,6 +627,12 @@
       e.target.value = raw ? Number(raw).toLocaleString('id-ID') : '';
     });
 
+    const trfAmountInput = document.getElementById('trf-amount');
+    trfAmountInput.addEventListener('input', (e) => {
+      const raw = e.target.value.replace(/\D/g, '');
+      e.target.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+    });
+
     // Google Sign-In Only
     document.getElementById('btn-google-login').addEventListener('click', async () => {
       const errEl = document.getElementById('auth-error');
@@ -663,17 +735,35 @@
     function populatePocketSelectors() {
       const txPocketSelect = document.getElementById('tx-pocket');
       const filterPocketSelect = document.getElementById('filter-pocket');
+      const trfFromSelect = document.getElementById('trf-from-pocket');
+      const trfToSelect = document.getElementById('trf-to-pocket');
+
       const currentTxPocket = txPocketSelect.value;
       const currentFilterPocket = filterPocketSelect.value;
+      const currentFromPocket = trfFromSelect.value;
+      const currentToPocket = trfToSelect.value;
 
       txPocketSelect.innerHTML = '';
+      trfFromSelect.innerHTML = '';
+      trfToSelect.innerHTML = '';
       filterPocketSelect.innerHTML = '<option value="all">Semua Pos</option>';
 
-      pockets.forEach(p => {
+      pockets.forEach((p, idx) => {
         const opt = document.createElement('option');
         opt.value = p.id;
         opt.textContent = p.name;
         txPocketSelect.appendChild(opt);
+
+        const fromOpt = document.createElement('option');
+        fromOpt.value = p.id;
+        fromOpt.textContent = p.name;
+        trfFromSelect.appendChild(fromOpt);
+
+        const toOpt = document.createElement('option');
+        toOpt.value = p.id;
+        toOpt.textContent = p.name;
+        if (idx === 1) toOpt.selected = true;
+        trfToSelect.appendChild(toOpt);
 
         const fOpt = document.createElement('option');
         fOpt.value = p.id;
@@ -683,6 +773,12 @@
 
       if (pockets.some(p => p.id === currentTxPocket)) txPocketSelect.value = currentTxPocket;
       if (pockets.some(p => p.id === currentFilterPocket)) filterPocketSelect.value = currentFilterPocket;
+      if (pockets.some(p => p.id === currentFromPocket)) trfFromSelect.value = currentFromPocket;
+      if (pockets.some(p => p.id === currentToPocket)) trfToSelect.value = currentToPocket;
+      if (trfFromSelect.value === trfToSelect.value && pockets.length > 1) {
+        const alt = pockets.find(p => p.id !== trfFromSelect.value);
+        if (alt) trfToSelect.value = alt.id;
+      }
     }
 
     function initAppDashboard() {
@@ -693,8 +789,11 @@
       populatePocketSelectors();
 
       const actorSelect = document.getElementById('tx-actor');
+      const trfActorSelect = document.getElementById('trf-actor');
       const filterActorSelect = document.getElementById('filter-actor');
+
       actorSelect.innerHTML = '';
+      trfActorSelect.innerHTML = '';
       filterActorSelect.innerHTML = '<option value="all">Semua Anggota</option>';
 
       const currentEmail = (currentUser.email || '').toLowerCase();
@@ -705,6 +804,12 @@
         if (m.email.toLowerCase() === currentEmail) opt.selected = true;
         actorSelect.appendChild(opt);
 
+        const tOpt = document.createElement('option');
+        tOpt.value = m.email;
+        tOpt.textContent = m.name;
+        if (m.email.toLowerCase() === currentEmail) tOpt.selected = true;
+        trfActorSelect.appendChild(tOpt);
+
         const fOpt = document.createElement('option');
         fOpt.value = m.email;
         fOpt.textContent = m.name;
@@ -712,6 +817,7 @@
       });
 
       document.getElementById('tx-date').value = getLocalToday();
+      document.getElementById('trf-date').value = getLocalToday();
       setTxType('expense');
 
       if (unsubscribeTx) unsubscribeTx();
@@ -742,12 +848,47 @@
       currentTxType = type;
       const expBtn = document.getElementById('type-expense-btn');
       const incBtn = document.getElementById('type-income-btn');
+      const trfBtn = document.getElementById('type-transfer-btn');
+
+      expBtn.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer';
+      incBtn.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer';
+      trfBtn.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer';
+
+      const stdFields = document.getElementById('standard-tx-fields');
+      const trfFields = document.getElementById('transfer-tx-fields');
+      const txAmount = document.getElementById('tx-amount');
+      const txDate = document.getElementById('tx-date');
+      const txNote = document.getElementById('tx-note');
+      const trfAmount = document.getElementById('trf-amount');
+      const trfDate = document.getElementById('trf-date');
+
+      if (type === 'transfer') {
+        trfBtn.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-sky-700 shadow-sm transition cursor-pointer';
+        stdFields.classList.add('hidden');
+        trfFields.classList.remove('hidden');
+
+        txAmount.required = false;
+        txDate.required = false;
+        txNote.required = false;
+        trfAmount.required = true;
+        trfDate.required = true;
+        if (!trfDate.value) trfDate.value = getLocalToday();
+        document.getElementById('btn-submit-tx').textContent = 'Simpan Pindah Pos';
+        return;
+      }
+
+      stdFields.classList.remove('hidden');
+      trfFields.classList.add('hidden');
+      txAmount.required = true;
+      txDate.required = true;
+      txNote.required = true;
+      trfAmount.required = false;
+      trfDate.required = false;
+
       if (type === 'expense') {
         expBtn.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-rose-600 shadow-sm transition cursor-pointer';
-        incBtn.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer';
       } else {
         incBtn.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition cursor-pointer';
-        expBtn.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer';
       }
 
       const catSelect = document.getElementById('tx-category');
@@ -759,6 +900,10 @@
         catSelect.appendChild(opt);
       });
       toggleCustomCategory();
+
+      if (!document.getElementById('tx-id').value) {
+        document.getElementById('btn-submit-tx').textContent = 'Simpan Transaksi';
+      }
     };
 
     window.toggleCustomCategory = () => {
@@ -778,38 +923,88 @@
     document.getElementById('tx-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('tx-id').value;
-      const rawAmount = document.getElementById('tx-amount').value.replace(/\D/g, '');
-      const amount = Number(rawAmount);
-      if (!amount || amount <= 0) return;
-
-      const selectedCategory = document.getElementById('tx-category').value;
-      const customCategory = document.getElementById('tx-custom-category').value.trim();
-      const finalCategory = (selectedCategory === 'Lainnya' && customCategory) ? customCategory : selectedCategory;
-
-      const pocketId = document.getElementById('tx-pocket').value || (pockets[0] && pockets[0].id) || 'pos_1';
-      const pocketObj = pockets.find(p => p.id === pocketId);
-
-      const actorEmail = document.getElementById('tx-actor').value;
-      const memberObj = (roomConfig.members || []).find(m => m.email === actorEmail);
-
-      const data = {
-        type: currentTxType,
-        amount,
-        category: finalCategory,
-        pocketId,
-        pocketName: pocketObj ? pocketObj.name : 'Kas Utama',
-        date: document.getElementById('tx-date').value,
-        note: document.getElementById('tx-note').value.trim(),
-        actorEmail,
-        actorName: memberObj ? memberObj.name : actorEmail,
-        updatedAt: serverTimestamp()
-      };
-
       const btn = document.getElementById('btn-submit-tx');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
 
       try {
+        if (currentTxType === 'transfer') {
+          const rawAmt = document.getElementById('trf-amount').value.replace(/\D/g, '');
+          const amount = Number(rawAmt);
+          if (!amount || amount <= 0) {
+            alert('Masukkan nominal pindah yang valid.');
+            return;
+          }
+
+          const fromId = document.getElementById('trf-from-pocket').value;
+          const toId = document.getElementById('trf-to-pocket').value;
+          if (!fromId || !toId || fromId === toId) {
+            alert('Pilih Pos Asal dan Pos Tujuan yang berbeda.');
+            return;
+          }
+
+          const fromPocket = pockets.find(p => p.id === fromId);
+          const toPocket = pockets.find(p => p.id === toId);
+          const fromName = fromPocket ? fromPocket.name : 'Pos Asal';
+          const toName = toPocket ? toPocket.name : 'Pos Tujuan';
+
+          const actorEmail = document.getElementById('trf-actor').value;
+          const memberObj = (roomConfig.members || []).find(m => m.email === actorEmail);
+          const customNote = document.getElementById('trf-note').value.trim();
+
+          const transferData = {
+            type: 'transfer',
+            amount,
+            category: 'Pindah Pos',
+            pocketId: fromId,
+            pocketName: fromName,
+            toPocketId: toId,
+            toPocketName: toName,
+            date: document.getElementById('trf-date').value || getLocalToday(),
+            note: customNote || `Pindah dari ${fromName} ke ${toName}`,
+            actorEmail,
+            actorName: memberObj ? memberObj.name : actorEmail,
+            updatedAt: serverTimestamp()
+          };
+
+          if (id) {
+            await updateDoc(doc(db, 'kasberdua_transactions', id), transferData);
+          } else {
+            transferData.createdAt = serverTimestamp();
+            transferData.clientTimestamp = Date.now();
+            await addDoc(collection(db, 'kasberdua_transactions'), transferData);
+          }
+          resetForm();
+          return;
+        }
+
+        const rawAmount = document.getElementById('tx-amount').value.replace(/\D/g, '');
+        const amount = Number(rawAmount);
+        if (!amount || amount <= 0) return;
+
+        const selectedCategory = document.getElementById('tx-category').value;
+        const customCategory = document.getElementById('tx-custom-category').value.trim();
+        const finalCategory = (selectedCategory === 'Lainnya' && customCategory) ? customCategory : selectedCategory;
+
+        const pocketId = document.getElementById('tx-pocket').value || (pockets[0] && pockets[0].id) || 'pos_1';
+        const pocketObj = pockets.find(p => p.id === pocketId);
+
+        const actorEmail = document.getElementById('tx-actor').value;
+        const memberObj = (roomConfig.members || []).find(m => m.email === actorEmail);
+
+        const data = {
+          type: currentTxType,
+          amount,
+          category: finalCategory,
+          pocketId,
+          pocketName: pocketObj ? pocketObj.name : 'Kas Utama',
+          date: document.getElementById('tx-date').value,
+          note: document.getElementById('tx-note').value.trim(),
+          actorEmail,
+          actorName: memberObj ? memberObj.name : actorEmail,
+          updatedAt: serverTimestamp()
+        };
+
         if (id) {
           await updateDoc(doc(db, 'kasberdua_transactions', id), data);
         } else {
@@ -822,7 +1017,7 @@
         alert('Gagal menyimpan transaksi: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan Transaksi';
+        btn.textContent = currentTxType === 'transfer' ? 'Simpan Pindah Pos' : 'Simpan Transaksi';
       }
     });
 
@@ -833,7 +1028,29 @@
         alert('Transaksi koreksi saldo lebih baik dihapus lalu disesuaikan ulang melalui tombol "Sesuaikan Saldo" agar perhitungan akurat.');
         return;
       }
+
       document.getElementById('tx-id').value = tx.id;
+
+      if (tx.type === 'transfer') {
+        setTxType('transfer');
+        document.getElementById('trf-amount').value = Number(tx.amount).toLocaleString('id-ID');
+        if (tx.pocketId && pockets.some(p => p.id === tx.pocketId)) {
+          document.getElementById('trf-from-pocket').value = tx.pocketId;
+        }
+        if (tx.toPocketId && pockets.some(p => p.id === tx.toPocketId)) {
+          document.getElementById('trf-to-pocket').value = tx.toPocketId;
+        }
+        document.getElementById('trf-date').value = tx.date || getLocalToday();
+        document.getElementById('trf-note').value = tx.note || '';
+        if (tx.actorEmail) document.getElementById('trf-actor').value = tx.actorEmail;
+
+        document.getElementById('form-title').textContent = 'Edit Pindah Pos';
+        document.getElementById('btn-submit-tx').textContent = 'Perbarui Pindah Pos';
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        document.getElementById('tx-form').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
       setTxType(tx.type);
       document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('id-ID');
 
@@ -878,9 +1095,21 @@
       document.getElementById('custom-category-wrap').classList.add('hidden');
       document.getElementById('tx-custom-category').required = false;
       document.getElementById('tx-date').value = getLocalToday();
+
+      document.getElementById('trf-amount').value = '';
+      document.getElementById('trf-note').value = '';
+      document.getElementById('trf-date').value = getLocalToday();
+
       document.getElementById('form-title').textContent = 'Catat Transaksi Baru';
-      document.getElementById('btn-submit-tx').textContent = 'Simpan Transaksi';
+      document.getElementById('btn-submit-tx').textContent = currentTxType === 'transfer' ? 'Simpan Pindah Pos' : 'Simpan Transaksi';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
+    };
+
+    window.clearSearchAndDates = () => {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-date-from').value = '';
+      document.getElementById('filter-date-to').value = '';
+      renderDashboard();
     };
 
     function updateMonthFilterOptions() {
@@ -904,27 +1133,46 @@
     }
 
     window.renderDashboard = () => {
+      const searchQuery = (document.getElementById('filter-search').value || '').trim().toLowerCase();
       const monthFilter = document.getElementById('filter-month').value;
       const pocketFilter = document.getElementById('filter-pocket').value;
       const typeFilter = document.getElementById('filter-type').value;
       const actorFilter = document.getElementById('filter-actor').value;
+      const dateFrom = document.getElementById('filter-date-from').value;
+      const dateTo = document.getElementById('filter-date-to').value;
+
+      const clearBtn = document.getElementById('btn-clear-search');
+      if (searchQuery || dateFrom || dateTo) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
 
       const defaultPocketId = pockets[0] ? pockets[0].id : 'pos_1';
 
-      // Saldo real-time keseluruhan per pos (tidak dipotong filter bulan agar saldo pos tetap sesuai kenyataan)
+      // Saldo real-time keseluruhan per pos
       const allTimePocketBalances = {};
       pockets.forEach(p => {
         allTimePocketBalances[p.id] = { id: p.id, name: p.name, balance: 0 };
       });
       transactions.forEach(t => {
-        const targetPocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
         const amt = Number(t.amount) || 0;
-        if (t.type === 'income') {
-          allTimePocketBalances[targetPocket].balance += amt;
-        } else if (t.type === 'expense') {
-          allTimePocketBalances[targetPocket].balance -= amt;
-        } else if (t.type === 'adjustment') {
-          allTimePocketBalances[targetPocket].balance += amt;
+        if (t.type === 'transfer') {
+          const fromId = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+          const toId = (t.toPocketId && allTimePocketBalances[t.toPocketId]) ? t.toPocketId : null;
+          allTimePocketBalances[fromId].balance -= amt;
+          if (toId && toId !== fromId) {
+            allTimePocketBalances[toId].balance += amt;
+          }
+        } else {
+          const targetPocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+          if (t.type === 'income') {
+            allTimePocketBalances[targetPocket].balance += amt;
+          } else if (t.type === 'expense') {
+            allTimePocketBalances[targetPocket].balance -= amt;
+          } else if (t.type === 'adjustment') {
+            allTimePocketBalances[targetPocket].balance += amt;
+          }
         }
       });
       latestPocketBalances = allTimePocketBalances;
@@ -947,10 +1195,35 @@
       // Filter riwayat transaksi lengkap
       const filtered = transactions.filter(t => {
         if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return false;
-        const effectivePocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
-        if (pocketFilter !== 'all' && effectivePocket !== pocketFilter) return false;
+        if (dateFrom && (!t.date || t.date < dateFrom)) return false;
+        if (dateTo && (!t.date || t.date > dateTo)) return false;
+
+        const effectiveFromPocket = (t.pocketId && allTimePocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+        const effectiveToPocket = (t.toPocketId && allTimePocketBalances[t.toPocketId]) ? t.toPocketId : null;
+
+        if (pocketFilter !== 'all') {
+          if (t.type === 'transfer') {
+            if (effectiveFromPocket !== pocketFilter && effectiveToPocket !== pocketFilter) return false;
+          } else if (effectiveFromPocket !== pocketFilter) {
+            return false;
+          }
+        }
+
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
         if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return false;
+
+        if (searchQuery) {
+          const haystack = [
+            t.note || '',
+            t.category || '',
+            t.pocketName || '',
+            t.toPocketName || '',
+            t.actorName || '',
+            t.actorEmail || ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+
         return true;
       });
 
@@ -994,19 +1267,35 @@
       document.getElementById('stat-expense').textContent = formatRp(expense);
       document.getElementById('stat-expense-sub').textContent = `${expCount} kali pengeluaran`;
 
+      // Perbandingan Per Anggota (porsi pengeluaran & selisih)
+      const memberList = Object.values(memberMap);
+      const diffBadgeEl = document.getElementById('member-diff-badge');
+      if (memberList.length >= 2) {
+        const diffExp = Math.abs((memberList[0].expense || 0) - (memberList[1].expense || 0));
+        diffBadgeEl.textContent = `Selisih keluar: ${formatRp(diffExp)}`;
+      } else {
+        diffBadgeEl.textContent = '';
+      }
+
       const memberStatsEl = document.getElementById('member-stats');
-      memberStatsEl.innerHTML = Object.values(memberMap).map(m => `
-        <div class="p-3 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between">
-          <div>
-            <div class="font-semibold text-stone-900">${escapeHtml(m.name)}</div>
-            <div class="text-[11px] text-stone-500 mt-0.5">Masuk: <span class="text-emerald-700 font-medium">${formatRp(m.income)}</span></div>
+      memberStatsEl.innerHTML = memberList.map(m => {
+        const expShare = expense > 0 ? Math.round((m.expense / expense) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-stone-900">${escapeHtml(m.name)}</span>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white text-stone-600 border border-stone-200">${expShare}% porsi keluar</span>
+              </div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Masuk: <span class="text-emerald-700 font-medium">${formatRp(m.income)}</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-stone-400">Keluar</div>
+              <div class="font-semibold text-rose-600 tabular-nums">${formatRp(m.expense)}</div>
+            </div>
           </div>
-          <div class="text-right">
-            <div class="text-[11px] text-stone-400">Keluar</div>
-            <div class="font-semibold text-rose-600 tabular-nums">${formatRp(m.expense)}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const topCatEl = document.getElementById('top-categories');
       const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -1038,15 +1327,26 @@
       listEl.innerHTML = filtered.map(t => {
         const isInc = t.type === 'income';
         const isAdj = t.type === 'adjustment';
+        const isTrf = t.type === 'transfer';
         const dateFormatted = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
         const currentPocketObj = pockets.find(p => p.id === t.pocketId);
-        const pocketLabel = currentPocketObj ? currentPocketObj.name : (t.pocketName || pockets[0]?.name || 'Kas Utama');
+        const fromPocketLabel = currentPocketObj ? currentPocketObj.name : (t.pocketName || pockets[0]?.name || 'Kas Utama');
+        const toPocketObj = pockets.find(p => p.id === t.toPocketId);
+        const toPocketLabel = toPocketObj ? toPocketObj.name : (t.toPocketName || 'Pos Tujuan');
+
+        let pocketBadge = escapeHtml(fromPocketLabel);
+        if (isTrf) {
+          pocketBadge = `${escapeHtml(fromPocketLabel)} → ${escapeHtml(toPocketLabel)}`;
+        }
 
         let amountColor = isInc ? 'text-emerald-700' : 'text-rose-600';
         let signPrefix = isInc ? '+' : '-';
         let displayAmt = formatRp(Number(t.amount) || 0);
 
-        if (isAdj) {
+        if (isTrf) {
+          amountColor = 'text-sky-700';
+          signPrefix = '↔';
+        } else if (isAdj) {
           const signedVal = Number(t.amount) || 0;
           amountColor = signedVal >= 0 ? 'text-amber-800' : 'text-amber-700';
           signPrefix = signedVal >= 0 ? '+ Koreksi' : '- Koreksi';
@@ -1058,8 +1358,8 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(t.note)}</span>
-                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md ${isAdj ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'}">${escapeHtml(t.category)}</span>
-                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-50 text-stone-600 border border-stone-200/70">${escapeHtml(pocketLabel)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md ${isAdj ? 'bg-amber-100 text-amber-900' : (isTrf ? 'bg-sky-100 text-sky-900' : 'bg-stone-100 text-stone-700')}">${escapeHtml(t.category)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-50 text-stone-600 border border-stone-200/70">${pocketBadge}</span>
               </div>
               <div class="text-[11px] text-stone-400 mt-1 flex items-center gap-2">
                 <span>${dateFormatted}</span>
@@ -1341,11 +1641,18 @@
       }
       const headers = ['Tanggal', 'Jenis', 'Pos Rekening', 'Kategori', 'Nominal', 'Keterangan', 'Oleh'];
       const rows = transactions.map(t => {
-        const jenisLabel = t.type === 'income' ? 'Masuk' : (t.type === 'adjustment' ? 'Koreksi Saldo' : 'Keluar');
+        const jenisLabel = t.type === 'income'
+          ? 'Masuk'
+          : (t.type === 'transfer'
+            ? 'Pindah Pos'
+            : (t.type === 'adjustment' ? 'Koreksi Saldo' : 'Keluar'));
+        const posText = t.type === 'transfer'
+          ? `${t.pocketName || 'Pos Asal'} -> ${t.toPocketName || 'Pos Tujuan'}`
+          : (t.pocketName || 'Kas Utama');
         return [
           t.date,
           jenisLabel,
-          `"${(t.pocketName || 'Kas Utama').replace(/"/g, '""')}"`,
+          `"${posText.replace(/"/g, '""')}"`,
           `"${(t.category || '').replace(/"/g, '""')}"`,
           t.amount,
           `"${(t.note || '').replace(/"/g, '""')}"`,
