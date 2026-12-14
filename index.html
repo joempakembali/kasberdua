@@ -35,13 +35,13 @@
     <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
         <strong class="font-semibold">Info Konfigurasi Firebase:</strong>
-        <span id="firebase-alert-msg">Pastikan metode login Google/Email & Firestore Database sudah aktif di Firebase Console.</span>
+        <span id="firebase-alert-msg">Pastikan metode login Google & Firestore Database sudah aktif di Firebase Console.</span>
       </div>
       <button onclick="document.getElementById('firebase-alert').classList.add('hidden')" class="text-amber-700 underline font-medium self-start sm:self-auto">Tutup</button>
     </div>
   </div>
 
-  <!-- 1. AUTH SCREEN -->
+  <!-- 1. AUTH SCREEN (GOOGLE ONLY) -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm">
       <div class="flex flex-col items-center text-center mb-6">
@@ -54,17 +54,17 @@
         <p class="text-xs text-stone-500 mt-1">Catatan keuangan privat & real-time khusus untuk 2 orang</p>
       </div>
 
-      <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-3.5 mb-5">
+      <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-3.5 mb-6">
         <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           Keamanan Ruang Privat
         </div>
         <p class="text-xs text-stone-600 leading-relaxed">
-          Hanya <strong>2 alamat email terdaftar</strong> yang diizinkan membuka dan mencatat transaksi di ruang ini.
+          Akses dibatasi hanya untuk <strong>2 akun Google terdaftar</strong> di database privat ini.
         </p>
       </div>
 
-      <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-3 px-4 rounded-xl transition cursor-pointer">
+      <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-3.5 px-4 rounded-xl transition cursor-pointer shadow-sm">
         <svg class="w-4 h-4" viewBox="0 0 24 24">
           <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
           <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
@@ -73,30 +73,6 @@
         </svg>
         Masuk dengan Akun Google
       </button>
-
-      <div class="relative my-5">
-        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-stone-200"></div></div>
-        <div class="relative flex justify-center text-xs"><span class="bg-white px-2.5 text-stone-400">atau masuk dengan Email & Password</span></div>
-      </div>
-
-      <form id="email-auth-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Alamat Email</label>
-          <input type="email" id="auth-email" required placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Password</label>
-          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="submit" data-mode="login" class="w-full bg-stone-100 hover:bg-stone-200 text-stone-900 font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
-            Masuk
-          </button>
-          <button type="button" id="btn-email-register" class="w-full border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
-            Daftar Akun Baru
-          </button>
-        </div>
-      </form>
 
       <p id="auth-error" class="hidden mt-4 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 text-center"></p>
     </div>
@@ -109,27 +85,27 @@
         <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full mb-2">Pengaturan Awal</span>
         <h2 class="text-lg font-bold text-stone-900">Kunci Ruang Privat Berdua</h2>
         <p class="text-xs text-stone-500 mt-1 leading-relaxed">
-          Masukkan 2 alamat email (kamu dan pasanganmu) yang diizinkan mengakses catatan keuangan ini.
+          Masukkan 2 alamat email Google (kamu dan pasanganmu) yang diizinkan mengakses ruang ini. Data disimpan langsung ke database privat, bukan di kode aplikasi.
         </p>
       </div>
 
       <form id="setup-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Email Anggota 1 (Anda)</label>
-          <input type="email" id="setup-email-1" required class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email Google Anggota 1 (Anda)</label>
+          <input type="email" id="setup-email-1" required placeholder="email1@gmail.com" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900" />
         </div>
         <div>
           <label class="block text-xs font-medium text-stone-700 mb-1">Nama Panggilan Anggota 1</label>
-          <input type="text" id="setup-name-1" required placeholder="Contoh: Adit" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <input type="text" id="setup-name-1" required placeholder="Nama Anda" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
         </div>
         <hr class="border-stone-100" />
         <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Email Anggota 2 (Pasangan)</label>
-          <input type="email" id="setup-email-2" required value="srimanjakumalasari@gmail.com" placeholder="pasangan@gmail.com" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email Google Anggota 2 (Pasangan)</label>
+          <input type="email" id="setup-email-2" required placeholder="email2@gmail.com" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
         </div>
         <div>
           <label class="block text-xs font-medium text-stone-700 mb-1">Nama Panggilan Anggota 2</label>
-          <input type="text" id="setup-name-2" required placeholder="Contoh: Pasangan" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <input type="text" id="setup-name-2" required placeholder="Nama Pasangan" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
         </div>
 
         <button type="submit" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-3 px-4 rounded-xl transition cursor-pointer mt-2">
@@ -150,10 +126,10 @@
       </div>
       <h2 class="text-lg font-bold text-stone-900">Akses Ditolak</h2>
       <p class="text-xs text-stone-600 mt-2 leading-relaxed">
-        Email <span id="denied-email" class="font-semibold text-stone-900"></span> tidak terdaftar dalam ruang privat KasBerdua ini.
+        Akun <span id="denied-email" class="font-semibold text-stone-900"></span> tidak terdaftar dalam ruang privat KasBerdua ini.
       </p>
       <button onclick="logoutUser()" class="mt-5 w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-2.5 px-4 rounded-xl transition cursor-pointer">
-        Keluar & Gunakan Email Terdaftar
+        Keluar & Gunakan Akun Google Terdaftar
       </button>
     </div>
   </div>
@@ -176,11 +152,17 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
               </span>
             </div>
-            <p id="header-members" class="text-[11px] text-stone-500 truncate max-w-[200px] sm:max-w-xs"></p>
+            <p id="header-members" class="text-[11px] text-stone-500 truncate max-w-[180px] sm:max-w-xs"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="openPocketsModal()" title="Atur Pos Rekening" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+            <span class="hidden sm:inline">Pos Rekening</span>
+          </button>
           <button onclick="openSettingsModal()" title="Pengaturan Anggota" class="p-2 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -206,11 +188,11 @@
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div class="bg-stone-900 text-white rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between text-stone-400 text-xs mb-1.5">
-            <span>Saldo Bersih</span>
+            <span>Total Saldo Utuh</span>
             <span id="filter-period-label" class="text-[11px] text-stone-300 bg-stone-800 px-2 py-0.5 rounded-md">Semua Waktu</span>
           </div>
           <div id="stat-balance" class="text-2xl font-bold tracking-tight tabular-nums">Rp 0</div>
-          <div id="stat-count" class="text-[11px] text-stone-400 mt-2">0 transaksi tercatat</div>
+          <div id="stat-count" class="text-[11px] text-stone-400 mt-2">Gabungan seluruh pos rekening</div>
         </div>
 
         <div class="bg-white border border-stone-200 rounded-2xl p-5">
@@ -230,6 +212,20 @@
           <div id="stat-expense" class="text-xl font-bold text-rose-600 tabular-nums">Rp 0</div>
           <div id="stat-expense-sub" class="text-[11px] text-stone-400 mt-2">-</div>
         </div>
+      </section>
+
+      <!-- Pos Rekening / Kantong Saldo -->
+      <section class="bg-white border border-stone-200 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Rincian Pos Rekening / Saldo</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">Maksimal 5 pos yang terakumulasi ke Total Saldo Utuh</p>
+          </div>
+          <button onclick="openPocketsModal()" class="text-xs font-medium text-stone-700 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            + Kelola Pos
+          </button>
+        </div>
+        <div id="pockets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </section>
 
       <!-- Member Breakdown & Top Categories -->
@@ -270,8 +266,8 @@
               <input type="text" id="tx-amount" inputmode="numeric" required placeholder="0" class="w-full px-3.5 py-2.5 text-sm font-semibold tabular-nums border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
-              <select id="tx-category" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Pos Rekening</label>
+              <select id="tx-pocket" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-stone-700 mb-1">Tanggal</label>
@@ -279,15 +275,24 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-medium text-stone-700 mb-1">Keterangan / Catatan</label>
-              <input type="text" id="tx-note" required placeholder="Contoh: Belanja bulanan, DP klien, Makan malam..." class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
+              <select id="tx-category" onchange="toggleCustomCategory()" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
+              <!-- Input Kategori Kustom saat memilih "Lainnya" -->
+              <div id="custom-category-wrap" class="hidden mt-2">
+                <input type="text" id="tx-custom-category" placeholder="Ketik nama kategori sendiri..." class="w-full px-3.5 py-2 text-sm border border-stone-300 bg-stone-50 focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
             </div>
             <div>
               <label class="block text-xs font-medium text-stone-700 mb-1">Oleh Siapa</label>
               <select id="tx-actor" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
             </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">Keterangan / Catatan</label>
+            <input type="text" id="tx-note" required placeholder="Contoh: Belanja bulanan, DP klien, Makan malam..." class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
           </div>
 
           <button type="submit" id="btn-submit-tx" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm py-3 px-4 rounded-xl transition cursor-pointer">
@@ -301,11 +306,14 @@
         <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 class="text-sm font-bold text-stone-900">Riwayat Transaksi</h2>
-            <p class="text-xs text-stone-500">Tersinkronisasi otomatis untuk berdua</p>
+            <p class="text-xs text-stone-500">Diurutkan otomatis dari tanggal terbaru</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="filter-month" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Bulan</option>
+            </select>
+            <select id="filter-pocket" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
+              <option value="all">Semua Pos</option>
             </select>
             <select id="filter-type" onchange="renderDashboard()" class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 bg-stone-50 focus:outline-none">
               <option value="all">Semua Jenis</option>
@@ -329,7 +337,7 @@
     </main>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Modal Pengaturan Anggota -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white border border-stone-200 rounded-2xl w-full max-w-md p-6 shadow-lg">
       <div class="flex items-center justify-between mb-4">
@@ -338,7 +346,7 @@
       </div>
       <form id="settings-form" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Email Anggota 1</label>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email Google Anggota 1</label>
           <input type="email" id="edit-email-1" required class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
         </div>
         <div>
@@ -347,7 +355,7 @@
         </div>
         <hr class="border-stone-100" />
         <div>
-          <label class="block text-xs font-medium text-stone-700 mb-1">Email Anggota 2</label>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email Google Anggota 2</label>
           <input type="email" id="edit-email-2" required class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
         </div>
         <div>
@@ -362,6 +370,28 @@
     </div>
   </div>
 
+  <!-- Modal Kelola Pos Rekening (Maksimal 5) -->
+  <div id="pockets-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 rounded-2xl w-full max-w-md p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-stone-900">Kelola Pos Rekening / Saldo</h3>
+        <button onclick="closePocketsModal()" class="text-stone-400 hover:text-stone-700 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-stone-500 mb-4">Buat hingga maksimal <strong>5 pos rekening</strong> (misal: BCA, Mandiri, Cash, Tabungan Nikah, Dana Darurat).</p>
+
+      <div id="pockets-editor-list" class="space-y-2.5 mb-3 max-h-64 overflow-y-auto"></div>
+
+      <button type="button" id="btn-add-pocket-row" onclick="addPocketEditorRow()" class="w-full py-2 text-xs font-medium text-stone-700 border border-dashed border-stone-300 hover:border-stone-900 hover:text-stone-900 rounded-xl transition cursor-pointer mb-4">
+        + Tambah Pos Baru
+      </button>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+        <button type="button" onclick="closePocketsModal()" class="px-4 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer">Batal</button>
+        <button type="button" onclick="savePocketsConfig()" class="px-4 py-2 text-xs font-medium bg-stone-900 text-white hover:bg-stone-800 rounded-xl cursor-pointer">Simpan Pos</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase SDK (Modular v11) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -371,8 +401,6 @@
       onAuthStateChanged,
       GoogleAuthProvider,
       signInWithPopup,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
       signOut
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
@@ -385,8 +413,6 @@
       updateDoc,
       deleteDoc,
       onSnapshot,
-      query,
-      orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -408,9 +434,16 @@
 
     let currentUser = null;
     let roomConfig = null;
+    let pockets = [];
     let transactions = [];
     let currentTxType = 'expense';
     let unsubscribeTx = null;
+
+    const DEFAULT_POCKETS = [
+      { id: 'pos_1', name: 'Kas Utama' },
+      { id: 'pos_2', name: 'Tabungan' },
+      { id: 'pos_3', name: 'E-Wallet / Cash' }
+    ];
 
     const CATEGORIES = {
       expense: [
@@ -449,7 +482,14 @@
 
     function formatRp(num) {
       const n = Number(num) || 0;
-      return 'Rp ' + n.toLocaleString('id-ID');
+      const prefix = n < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function getLocalToday() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split('T')[0];
     }
 
     const amountInput = document.getElementById('tx-amount');
@@ -458,6 +498,7 @@
       e.target.value = raw ? Number(raw).toLocaleString('id-ID') : '';
     });
 
+    // Google Sign-In Only
     document.getElementById('btn-google-login').addEventListener('click', async () => {
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
@@ -470,38 +511,6 @@
         if (err.code === 'auth/unauthorized-domain' || err.code === 'auth/operation-not-allowed') {
           showFirebaseAlert('Aktifkan Google Sign-In dan tambahkan domain GitHub Pages Anda di Firebase Authentication -> Settings -> Authorized domains.');
         }
-      }
-    });
-
-    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const pass = document.getElementById('auth-password').value;
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        errEl.textContent = 'Gagal masuk: ' + err.message;
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('btn-email-register').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email').value.trim();
-      const pass = document.getElementById('auth-password').value;
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-      if (!email || pass.length < 6) {
-        errEl.textContent = 'Isi email yang valid dan password minimal 6 karakter untuk mendaftar.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        errEl.textContent = 'Gagal mendaftar: ' + err.message;
-        errEl.classList.remove('hidden');
       }
     });
 
@@ -524,7 +533,7 @@
 
         if (!configSnap.exists()) {
           document.getElementById('setup-email-1').value = user.email || '';
-          document.getElementById('setup-name-1').value = user.displayName ? user.displayName.split(' ')[0] : 'Adit';
+          document.getElementById('setup-name-1').value = user.displayName ? user.displayName.split(' ')[0] : '';
           showScreen('setup-screen');
         } else {
           roomConfig = configSnap.data();
@@ -537,6 +546,7 @@
             return;
           }
 
+          await loadPocketsConfig();
           initAppDashboard();
         }
       } catch (err) {
@@ -546,6 +556,21 @@
         showScreen('setup-screen');
       }
     });
+
+    async function loadPocketsConfig() {
+      try {
+        const pocketsRef = doc(db, 'kasberdua_meta', 'pockets');
+        const snap = await getDoc(pocketsRef);
+        if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length > 0) {
+          pockets = snap.data().items.slice(0, 5);
+        } else {
+          pockets = [...DEFAULT_POCKETS];
+          await setDoc(pocketsRef, { items: pockets, updatedAt: serverTimestamp() });
+        }
+      } catch (_) {
+        pockets = [...DEFAULT_POCKETS];
+      }
+    }
 
     document.getElementById('setup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -565,16 +590,44 @@
       try {
         await setDoc(doc(db, 'kasberdua_meta', 'whitelist'), payload);
         roomConfig = payload;
+        await loadPocketsConfig();
         initAppDashboard();
       } catch (err) {
         alert('Gagal menyimpan pengaturan ke Firestore: ' + err.message);
       }
     });
 
+    function populatePocketSelectors() {
+      const txPocketSelect = document.getElementById('tx-pocket');
+      const filterPocketSelect = document.getElementById('filter-pocket');
+      const currentTxPocket = txPocketSelect.value;
+      const currentFilterPocket = filterPocketSelect.value;
+
+      txPocketSelect.innerHTML = '';
+      filterPocketSelect.innerHTML = '<option value="all">Semua Pos</option>';
+
+      pockets.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        txPocketSelect.appendChild(opt);
+
+        const fOpt = document.createElement('option');
+        fOpt.value = p.id;
+        fOpt.textContent = p.name;
+        filterPocketSelect.appendChild(fOpt);
+      });
+
+      if (pockets.some(p => p.id === currentTxPocket)) txPocketSelect.value = currentTxPocket;
+      if (pockets.some(p => p.id === currentFilterPocket)) filterPocketSelect.value = currentFilterPocket;
+    }
+
     function initAppDashboard() {
       showScreen('app-screen');
       const members = roomConfig.members || [];
       document.getElementById('header-members').textContent = members.map(m => m.name).join(' & ');
+
+      populatePocketSelectors();
 
       const actorSelect = document.getElementById('tx-actor');
       const filterActorSelect = document.getElementById('filter-actor');
@@ -595,13 +648,25 @@
         filterActorSelect.appendChild(fOpt);
       });
 
-      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('tx-date').value = getLocalToday();
       setTxType('expense');
 
-      const q = query(collection(db, 'kasberdua_transactions'), orderBy('date', 'desc'));
       if (unsubscribeTx) unsubscribeTx();
-      unsubscribeTx = onSnapshot(q, (snapshot) => {
-        transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      unsubscribeTx = onSnapshot(collection(db, 'kasberdua_transactions'), (snapshot) => {
+        const rawList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // Pengurutan pasti: Tanggal terbaru dulu (YYYY-MM-DD), lalu waktu input terbaru jika tanggal sama
+        transactions = rawList.sort((a, b) => {
+          const dateA = a.date || '0000-00-00';
+          const dateB = b.date || '0000-00-00';
+          if (dateB !== dateA) {
+            return dateB.localeCompare(dateA);
+          }
+          const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTimestamp || 0);
+          const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTimestamp || 0);
+          return timeB - timeA;
+        });
+
         updateMonthFilterOptions();
         renderDashboard();
       }, (err) => {
@@ -630,6 +695,21 @@
         opt.textContent = c;
         catSelect.appendChild(opt);
       });
+      toggleCustomCategory();
+    };
+
+    window.toggleCustomCategory = () => {
+      const catVal = document.getElementById('tx-category').value;
+      const wrap = document.getElementById('custom-category-wrap');
+      const customInput = document.getElementById('tx-custom-category');
+      if (catVal === 'Lainnya') {
+        wrap.classList.remove('hidden');
+        customInput.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      }
     };
 
     document.getElementById('tx-form').addEventListener('submit', async (e) => {
@@ -639,13 +719,22 @@
       const amount = Number(rawAmount);
       if (!amount || amount <= 0) return;
 
+      const selectedCategory = document.getElementById('tx-category').value;
+      const customCategory = document.getElementById('tx-custom-category').value.trim();
+      const finalCategory = (selectedCategory === 'Lainnya' && customCategory) ? customCategory : selectedCategory;
+
+      const pocketId = document.getElementById('tx-pocket').value || (pockets[0] && pockets[0].id) || 'pos_1';
+      const pocketObj = pockets.find(p => p.id === pocketId);
+
       const actorEmail = document.getElementById('tx-actor').value;
       const memberObj = (roomConfig.members || []).find(m => m.email === actorEmail);
 
       const data = {
         type: currentTxType,
         amount,
-        category: document.getElementById('tx-category').value,
+        category: finalCategory,
+        pocketId,
+        pocketName: pocketObj ? pocketObj.name : 'Kas Utama',
         date: document.getElementById('tx-date').value,
         note: document.getElementById('tx-note').value.trim(),
         actorEmail,
@@ -662,6 +751,7 @@
           await updateDoc(doc(db, 'kasberdua_transactions', id), data);
         } else {
           data.createdAt = serverTimestamp();
+          data.clientTimestamp = Date.now();
           await addDoc(collection(db, 'kasberdua_transactions'), data);
         }
         resetForm();
@@ -679,7 +769,22 @@
       document.getElementById('tx-id').value = tx.id;
       setTxType(tx.type);
       document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('id-ID');
-      document.getElementById('tx-category').value = tx.category;
+
+      // Cek apakah kategori bawaan atau kustom
+      const isStandard = CATEGORIES[tx.type].includes(tx.category);
+      if (isStandard) {
+        document.getElementById('tx-category').value = tx.category;
+        toggleCustomCategory();
+      } else {
+        document.getElementById('tx-category').value = 'Lainnya';
+        toggleCustomCategory();
+        document.getElementById('tx-custom-category').value = tx.category;
+      }
+
+      if (tx.pocketId && pockets.some(p => p.id === tx.pocketId)) {
+        document.getElementById('tx-pocket').value = tx.pocketId;
+      }
+
       document.getElementById('tx-date').value = tx.date;
       document.getElementById('tx-note').value = tx.note;
       document.getElementById('tx-actor').value = tx.actorEmail;
@@ -703,7 +808,10 @@
       document.getElementById('tx-id').value = '';
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
-      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('tx-custom-category').value = '';
+      document.getElementById('custom-category-wrap').classList.add('hidden');
+      document.getElementById('tx-custom-category').required = false;
+      document.getElementById('tx-date').value = getLocalToday();
       document.getElementById('form-title').textContent = 'Catat Transaksi Baru';
       document.getElementById('btn-submit-tx').textContent = 'Simpan Transaksi';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
@@ -731,6 +839,7 @@
 
     window.renderDashboard = () => {
       const monthFilter = document.getElementById('filter-month').value;
+      const pocketFilter = document.getElementById('filter-pocket').value;
       const typeFilter = document.getElementById('filter-type').value;
       const actorFilter = document.getElementById('filter-actor').value;
 
@@ -742,8 +851,48 @@
         labelEl.textContent = new Date(y, Number(mo) - 1).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
       }
 
+      // Hitung saldo masing-masing pos (mengikuti filter bulan & anggota jika dipilih)
+      const pocketBalances = {};
+      pockets.forEach(p => {
+        pocketBalances[p.id] = { id: p.id, name: p.name, balance: 0, income: 0, expense: 0 };
+      });
+      const defaultPocketId = pockets[0] ? pockets[0].id : 'pos_1';
+
+      transactions.forEach(t => {
+        if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return;
+        if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return;
+
+        const targetPocket = (t.pocketId && pocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'income') {
+          pocketBalances[targetPocket].income += amt;
+          pocketBalances[targetPocket].balance += amt;
+        } else {
+          pocketBalances[targetPocket].expense += amt;
+          pocketBalances[targetPocket].balance -= amt;
+        }
+      });
+
+      // Render kartu Pos Rekening
+      const pocketsGrid = document.getElementById('pockets-grid');
+      pocketsGrid.innerHTML = Object.values(pocketBalances).map(p => {
+        const isSelected = pocketFilter === p.id;
+        return `
+          <div onclick="togglePocketFilter('${p.id}')" class="p-3.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 hover:bg-stone-100/80 border-stone-200/80 text-stone-900'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium ${isSelected ? 'text-stone-300' : 'text-stone-500'} truncate">${escapeHtml(p.name)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${isSelected ? 'bg-stone-800 text-stone-300' : 'bg-white text-stone-500 border border-stone-200'}">Pos</span>
+            </div>
+            <div class="text-base font-bold tabular-nums">${formatRp(p.balance)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Filter riwayat transaksi lengkap
       const filtered = transactions.filter(t => {
         if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return false;
+        const effectivePocket = (t.pocketId && pocketBalances[t.pocketId]) ? t.pocketId : defaultPocketId;
+        if (pocketFilter !== 'all' && effectivePocket !== pocketFilter) return false;
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
         if (actorFilter !== 'all' && t.actorEmail !== actorFilter) return false;
         return true;
@@ -774,8 +923,14 @@
         }
       });
 
-      document.getElementById('stat-balance').textContent = formatRp(income - expense);
-      document.getElementById('stat-count').textContent = `${filtered.length} transaksi tercatat`;
+      // Total Saldo Utuh = akumulasi seluruh pos (atau pos terfilter jika filter pos aktif)
+      const totalAllPockets = Object.values(pocketBalances).reduce((sum, item) => sum + item.balance, 0);
+      const displayedBalance = pocketFilter === 'all' ? totalAllPockets : (income - expense);
+
+      document.getElementById('stat-balance').textContent = formatRp(displayedBalance);
+      document.getElementById('stat-count').textContent = pocketFilter === 'all'
+        ? `Gabungan ${pockets.length} pos • ${filtered.length} transaksi`
+        : `Pos terpilih • ${filtered.length} transaksi`;
       document.getElementById('stat-income').textContent = formatRp(income);
       document.getElementById('stat-income-sub').textContent = `${incCount} kali pemasukan`;
       document.getElementById('stat-expense').textContent = formatRp(expense);
@@ -785,7 +940,7 @@
       memberStatsEl.innerHTML = Object.values(memberMap).map(m => `
         <div class="p-3 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between">
           <div>
-            <div class="font-semibold text-stone-900">${m.name}</div>
+            <div class="font-semibold text-stone-900">${escapeHtml(m.name)}</div>
             <div class="text-[11px] text-stone-500 mt-0.5">Masuk: <span class="text-emerald-700 font-medium">${formatRp(m.income)}</span></div>
           </div>
           <div class="text-right">
@@ -796,7 +951,7 @@
       `).join('');
 
       const topCatEl = document.getElementById('top-categories');
-      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
       if (sortedCats.length === 0) {
         topCatEl.innerHTML = '<p class="text-stone-400 text-xs py-4 text-center">Belum ada data pengeluaran.</p>';
       } else {
@@ -805,7 +960,7 @@
           return `
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-stone-700">${cat}</span>
+                <span class="font-medium text-stone-700">${escapeHtml(cat)}</span>
                 <span class="font-semibold tabular-nums text-stone-900">${formatRp(val)} <span class="text-stone-400 font-normal">(${pct}%)</span></span>
               </div>
               <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
@@ -825,12 +980,16 @@
       listEl.innerHTML = filtered.map(t => {
         const isInc = t.type === 'income';
         const dateFormatted = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+        const currentPocketObj = pockets.find(p => p.id === t.pocketId);
+        const pocketLabel = currentPocketObj ? currentPocketObj.name : (t.pocketName || pockets[0]?.name || 'Kas Utama');
+
         return `
           <div class="p-4 sm:px-5 hover:bg-stone-50/80 transition flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(t.note)}</span>
-                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-600">${escapeHtml(t.category)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">${escapeHtml(t.category)}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/60">${escapeHtml(pocketLabel)}</span>
               </div>
               <div class="text-[11px] text-stone-400 mt-1 flex items-center gap-2">
                 <span>${dateFormatted}</span>
@@ -863,6 +1022,12 @@
       }).join('');
     };
 
+    window.togglePocketFilter = (pocketId) => {
+      const filterSelect = document.getElementById('filter-pocket');
+      filterSelect.value = (filterSelect.value === pocketId) ? 'all' : pocketId;
+      renderDashboard();
+    };
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -871,6 +1036,7 @@
         .replace(/"/g, '&quot;');
     }
 
+    // Modal Pengaturan Anggota
     window.openSettingsModal = () => {
       const m = roomConfig.members || [];
       if (m[0]) {
@@ -913,15 +1079,100 @@
       }
     });
 
+    // Modal Kelola Pos Rekening (Max 5)
+    let tempPockets = [];
+
+    window.openPocketsModal = () => {
+      tempPockets = pockets.map(p => ({ ...p }));
+      renderPocketsEditor();
+      document.getElementById('pockets-modal').classList.remove('hidden');
+    };
+
+    window.closePocketsModal = () => {
+      document.getElementById('pockets-modal').classList.add('hidden');
+    };
+
+    function renderPocketsEditor() {
+      const container = document.getElementById('pockets-editor-list');
+      const addBtn = document.getElementById('btn-add-pocket-row');
+
+      container.innerHTML = tempPockets.map((p, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-stone-400 w-5">${idx + 1}.</span>
+          <input type="text" value="${escapeHtml(p.name)}" oninput="updateTempPocketName(${idx}, this.value)" placeholder="Nama pos rekening..." class="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          ${tempPockets.length > 1 ? `
+            <button type="button" onclick="removePocketEditorRow(${idx})" title="Hapus Pos" class="p-2 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer">
+              &times;
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+
+      if (tempPockets.length >= 5) {
+        addBtn.disabled = true;
+        addBtn.textContent = 'Maksimal 5 Pos Tercapai';
+        addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = `+ Tambah Pos Baru (${tempPockets.length}/5)`;
+        addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    window.updateTempPocketName = (idx, val) => {
+      if (tempPockets[idx]) tempPockets[idx].name = val;
+    };
+
+    window.addPocketEditorRow = () => {
+      if (tempPockets.length >= 5) return;
+      tempPockets.push({
+        id: 'pos_' + Date.now() + '_' + Math.floor(Math.random() * 100),
+        name: ''
+      });
+      renderPocketsEditor();
+    };
+
+    window.removePocketEditorRow = (idx) => {
+      if (tempPockets.length <= 1) return;
+      tempPockets.splice(idx, 1);
+      renderPocketsEditor();
+    };
+
+    window.savePocketsConfig = async () => {
+      const cleaned = tempPockets
+        .map(p => ({ id: p.id, name: p.name.trim() }))
+        .filter(p => p.name.length > 0)
+        .slice(0, 5);
+
+      if (cleaned.length === 0) {
+        alert('Minimal harus ada 1 nama pos rekening.');
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, 'kasberdua_meta', 'pockets'), {
+          items: cleaned,
+          updatedAt: serverTimestamp()
+        });
+        pockets = cleaned;
+        populatePocketSelectors();
+        closePocketsModal();
+        renderDashboard();
+      } catch (err) {
+        alert('Gagal menyimpan pos rekening: ' + err.message);
+      }
+    };
+
     window.exportCSV = () => {
       if (transactions.length === 0) {
         alert('Belum ada data transaksi untuk diunduh.');
         return;
       }
-      const headers = ['Tanggal', 'Jenis', 'Kategori', 'Nominal', 'Keterangan', 'Oleh'];
+      const headers = ['Tanggal', 'Jenis', 'Pos Rekening', 'Kategori', 'Nominal', 'Keterangan', 'Oleh'];
       const rows = transactions.map(t => [
         t.date,
         t.type === 'income' ? 'Masuk' : 'Keluar',
+        `"${(t.pocketName || 'Kas Utama').replace(/"/g, '""')}"`,
         `"${(t.category || '').replace(/"/g, '""')}"`,
         t.amount,
         `"${(t.note || '').replace(/"/g, '""')}"`,
@@ -932,7 +1183,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kasberdua-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `kasberdua-${getLocalToday()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     };
