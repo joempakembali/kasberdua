@@ -263,7 +263,7 @@
           <!-- Type Switcher -->
           <div class="grid grid-cols-3 gap-2 p-1 bg-stone-100 rounded-xl">
             <button type="button" id="type-expense-btn" onclick="setTxType('expense')" class="py-2 text-xs font-semibold rounded-lg bg-white text-rose-600 shadow-sm transition cursor-pointer">
-              - Uang Keluar
+- Uang Keluar
             </button>
             <button type="button" id="type-income-btn" onclick="setTxType('income')" class="py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">
               + Uang Masuk
@@ -296,7 +296,7 @@
                 <select id="tx-category" onchange="toggleCustomCategory()" class="w-full px-3.5 py-2.5 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900"></select>
                 <!-- Input Kategori Kustom saat memilih "Lainnya" -->
                 <div id="custom-category-wrap" class="hidden mt-2">
-                  <input type="text" id="tx-custom-category" placeholder="Ketik nama kategori sendiri..." class="w-full px-3.5 py-2 text-sm border border-stone-300 bg-stone-50 focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
+                  <input type="text" id="tx-custom-category" placeholder="Ketik nama kategori sendiri (otomatis tersimpan)..." class="w-full px-3.5 py-2 text-sm border border-stone-300 bg-stone-50 focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900" />
                 </div>
               </div>
               <div>
@@ -557,7 +557,11 @@
     let transactions = [];
     let currentTxType = 'expense';
     let unsubscribeTx = null;
+    let unsubscribeCustomCats = null;
     let latestPocketBalances = {};
+    let customCategories = { expense: [], income: [] };
+
+    const CUSTOM_CAT_STORAGE_KEY = 'kasberdua_custom_categories_v1';
 
     const DEFAULT_POCKETS = [
       { id: 'pos_1', name: 'Kas Utama' },
@@ -586,6 +590,113 @@
         'Lainnya'
       ]
     };
+
+    function normalizeCustomCatList(list, type) {
+      const baseSet = new Set((CATEGORIES[type] || []).map(x => x.toLowerCase()));
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach(item => {
+        const clean = String(item || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (baseSet.has(key) || seen.has(key)) return;
+        seen.add(key);
+        out.push(clean);
+      });
+      return out;
+    }
+
+    function readLocalCustomCategories() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_CAT_STORAGE_KEY);
+        if (!raw) return { expense: [], income: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          expense: normalizeCustomCatList(parsed.expense, 'expense'),
+          income: normalizeCustomCatList(parsed.income, 'income')
+        };
+      } catch (_) {
+        return { expense: [], income: [] };
+      }
+    }
+
+    function writeLocalCustomCategories(data) {
+      try {
+        localStorage.setItem(CUSTOM_CAT_STORAGE_KEY, JSON.stringify({
+          expense: normalizeCustomCatList(data.expense, 'expense'),
+          income: normalizeCustomCatList(data.income, 'income')
+        }));
+      } catch (_) {}
+    }
+
+    function populateCategorySelect(type, selectedValue = '') {
+      const catSelect = document.getElementById('tx-category');
+      const baseList = CATEGORIES[type] || [];
+      const customList = normalizeCustomCatList(customCategories[type], type);
+
+      catSelect.innerHTML = '';
+      baseList.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        catSelect.appendChild(opt);
+      });
+
+      if (customList.length > 0) {
+        const divider = document.createElement('option');
+        divider.value = '__divider__';
+        divider.textContent = '──────────';
+        divider.disabled = true;
+        catSelect.appendChild(divider);
+
+        customList.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          catSelect.appendChild(opt);
+        });
+      }
+
+      if (selectedValue) {
+        const matched = Array.from(catSelect.options).find(
+          o => !o.disabled && o.value.toLowerCase() === String(selectedValue).toLowerCase()
+        );
+        if (matched) {
+          catSelect.value = matched.value;
+        } else {
+          catSelect.value = 'Lainnya';
+        }
+      }
+
+      toggleCustomCategory();
+    }
+
+    async function saveCustomCategory(type, newCat) {
+      const clean = String(newCat || '').trim();
+      if (!clean) return;
+      const baseSet = new Set((CATEGORIES[type] || []).map(x => x.toLowerCase()));
+      if (baseSet.has(clean.toLowerCase())) return;
+
+      const currentList = normalizeCustomCatList(customCategories[type], type);
+      const exists = currentList.some(x => x.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        currentList.push(clean);
+      }
+
+      customCategories = {
+        ...customCategories,
+        [type]: currentList
+      };
+      writeLocalCustomCategories(customCategories);
+
+      try {
+        await setDoc(doc(db, 'kasberdua_meta', 'custom_categories'), {
+          expense: normalizeCustomCatList(customCategories.expense, 'expense'),
+          income: normalizeCustomCatList(customCategories.income, 'income'),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+    }
 
     function showScreen(screenId) {
       ['loading-screen', 'auth-screen', 'setup-screen', 'denied-screen', 'app-screen'].forEach(id => {
@@ -651,6 +762,7 @@
 
     window.logoutUser = async () => {
       if (unsubscribeTx) unsubscribeTx();
+      if (unsubscribeCustomCats) unsubscribeCustomCats();
       await signOut(auth);
     };
 
@@ -818,7 +930,28 @@
 
       document.getElementById('tx-date').value = getLocalToday();
       document.getElementById('trf-date').value = getLocalToday();
+
+      customCategories = readLocalCustomCategories();
       setTxType('expense');
+
+      if (unsubscribeCustomCats) unsubscribeCustomCats();
+      unsubscribeCustomCats = onSnapshot(doc(db, 'kasberdua_meta', 'custom_categories'), (snap) => {
+        const localData = readLocalCustomCategories();
+        if (snap.exists()) {
+          const d = snap.data();
+          customCategories = {
+            expense: normalizeCustomCatList([...(d.expense || []), ...localData.expense], 'expense'),
+            income: normalizeCustomCatList([...(d.income || []), ...localData.income], 'income')
+          };
+        } else {
+          customCategories = localData;
+        }
+        writeLocalCustomCategories(customCategories);
+        if (currentTxType === 'expense' || currentTxType === 'income') {
+          const prevVal = document.getElementById('tx-category').value;
+          populateCategorySelect(currentTxType, prevVal);
+        }
+      }, (_) => {});
 
       if (unsubscribeTx) unsubscribeTx();
       unsubscribeTx = onSnapshot(collection(db, 'kasberdua_transactions'), (snapshot) => {
@@ -835,6 +968,38 @@
           const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTimestamp || 0);
           return timeB - timeA;
         });
+
+        // Sinkronkan kategori kustom dari riwayat transaksi yang sudah ada bila belum terdaftar
+        const synced = {
+          expense: [...(customCategories.expense || [])],
+          income: [...(customCategories.income || [])]
+        };
+        rawList.forEach(t => {
+          if (t.type === 'expense' && t.category) {
+            const baseSet = new Set(CATEGORIES.expense.map(x => x.toLowerCase()));
+            if (!baseSet.has(String(t.category).toLowerCase())) {
+              synced.expense.push(String(t.category).trim());
+            }
+          } else if (t.type === 'income' && t.category) {
+            const baseSet = new Set(CATEGORIES.income.map(x => x.toLowerCase()));
+            if (!baseSet.has(String(t.category).toLowerCase())) {
+              synced.income.push(String(t.category).trim());
+            }
+          }
+        });
+        const nextExpense = normalizeCustomCatList(synced.expense, 'expense');
+        const nextIncome = normalizeCustomCatList(synced.income, 'income');
+        if (
+          JSON.stringify(nextExpense) !== JSON.stringify(customCategories.expense) ||
+          JSON.stringify(nextIncome) !== JSON.stringify(customCategories.income)
+        ) {
+          customCategories = { expense: nextExpense, income: nextIncome };
+          writeLocalCustomCategories(customCategories);
+          if (currentTxType === 'expense' || currentTxType === 'income') {
+            const prevVal = document.getElementById('tx-category').value;
+            populateCategorySelect(currentTxType, prevVal);
+          }
+        }
 
         updateMonthFilterOptions();
         renderDashboard();
@@ -891,15 +1056,7 @@
         incBtn.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition cursor-pointer';
       }
 
-      const catSelect = document.getElementById('tx-category');
-      catSelect.innerHTML = '';
-      CATEGORIES[type].forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        catSelect.appendChild(opt);
-      });
-      toggleCustomCategory();
+      populateCategorySelect(type);
 
       if (!document.getElementById('tx-id').value) {
         document.getElementById('btn-submit-tx').textContent = 'Simpan Transaksi';
@@ -907,7 +1064,11 @@
     };
 
     window.toggleCustomCategory = () => {
-      const catVal = document.getElementById('tx-category').value;
+      const catSelect = document.getElementById('tx-category');
+      if (catSelect.value === '__divider__') {
+        catSelect.value = 'Lainnya';
+      }
+      const catVal = catSelect.value;
       const wrap = document.getElementById('custom-category-wrap');
       const customInput = document.getElementById('tx-custom-category');
       if (catVal === 'Lainnya') {
@@ -986,6 +1147,10 @@
         const customCategory = document.getElementById('tx-custom-category').value.trim();
         const finalCategory = (selectedCategory === 'Lainnya' && customCategory) ? customCategory : selectedCategory;
 
+        if (selectedCategory === 'Lainnya' && customCategory) {
+          await saveCustomCategory(currentTxType, customCategory);
+        }
+
         const pocketId = document.getElementById('tx-pocket').value || (pockets[0] && pockets[0].id) || 'pos_1';
         const pocketObj = pockets.find(p => p.id === pocketId);
 
@@ -1054,14 +1219,17 @@
       setTxType(tx.type);
       document.getElementById('tx-amount').value = Number(tx.amount).toLocaleString('id-ID');
 
-      const isStandard = CATEGORIES[tx.type].includes(tx.category);
-      if (isStandard) {
-        document.getElementById('tx-category').value = tx.category;
-        toggleCustomCategory();
+      const baseList = CATEGORIES[tx.type] || [];
+      const customList = normalizeCustomCatList(customCategories[tx.type], tx.type);
+      const isKnownOption =
+        baseList.some(c => c.toLowerCase() === String(tx.category || '').toLowerCase()) ||
+        customList.some(c => c.toLowerCase() === String(tx.category || '').toLowerCase());
+
+      if (isKnownOption) {
+        populateCategorySelect(tx.type, tx.category);
       } else {
-        document.getElementById('tx-category').value = 'Lainnya';
-        toggleCustomCategory();
-        document.getElementById('tx-custom-category').value = tx.category;
+        populateCategorySelect(tx.type, 'Lainnya');
+        document.getElementById('tx-custom-category').value = tx.category || '';
       }
 
       if (tx.pocketId && pockets.some(p => p.id === tx.pocketId)) {
@@ -1095,6 +1263,9 @@
       document.getElementById('custom-category-wrap').classList.add('hidden');
       document.getElementById('tx-custom-category').required = false;
       document.getElementById('tx-date').value = getLocalToday();
+      if (currentTxType === 'expense' || currentTxType === 'income') {
+        populateCategorySelect(currentTxType);
+      }
 
       document.getElementById('trf-amount').value = '';
       document.getElementById('trf-note').value = '';
