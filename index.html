@@ -204,6 +204,7 @@
           </div>
           <div id="stat-income" class="text-xl font-bold text-emerald-700 tabular-nums">Rp 0</div>
           <div id="stat-income-sub" class="text-[11px] text-stone-400 mt-2">-</div>
+          <div id="stat-income-mom" class="text-[11px] text-stone-400 mt-0.5 tabular-nums">-</div>
         </div>
 
         <div class="bg-white border border-stone-200 rounded-2xl p-5">
@@ -213,6 +214,7 @@
           </div>
           <div id="stat-expense" class="text-xl font-bold text-rose-600 tabular-nums">Rp 0</div>
           <div id="stat-expense-sub" class="text-[11px] text-stone-400 mt-2">-</div>
+          <div id="stat-expense-mom" class="text-[11px] text-stone-400 mt-0.5 tabular-nums">-</div>
         </div>
       </section>
 
@@ -836,6 +838,47 @@
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
       return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function getPreviousMonthKey(ymKey) {
+      const parts = String(ymKey || '').split('-');
+      if (parts.length !== 2) return '';
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      if (!year || !month) return '';
+      const prevDate = new Date(year, month - 2, 1);
+      const y = prevDate.getFullYear();
+      const m = String(prevDate.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatMonthLabel(ymKey) {
+      const parts = String(ymKey || '').split('-');
+      if (parts.length !== 2) return ymKey || '';
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      if (!year || !month) return ymKey;
+      return new Date(year, month - 1, 1).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    }
+
+    function buildMomComparisonText(currentVal, prevVal, prevLabel, kind) {
+      if (prevVal === 0) {
+        if (currentVal === 0) return `Sama dengan ${prevLabel}`;
+        return `Belum ada data ${prevLabel}`;
+      }
+      const diff = currentVal - prevVal;
+      if (diff === 0) return `Sama seperti ${prevLabel} (0%)`;
+      const pct = Math.round((Math.abs(diff) / prevVal) * 100);
+      const isUp = diff > 0;
+      const arrow = isUp ? '↑' : '↓';
+      const sign = isUp ? '+' : '-';
+      let colorClass = 'text-stone-500';
+      if (kind === 'expense') {
+        colorClass = isUp ? 'text-rose-600' : 'text-emerald-700';
+      } else if (kind === 'income') {
+        colorClass = isUp ? 'text-emerald-700' : 'text-amber-700';
+      }
+      return `<span class="${colorClass} font-medium">${arrow} ${pct}% (${sign}${formatRp(Math.abs(diff))})</span> <span class="text-stone-400">vs ${prevLabel}</span>`;
     }
 
     const amountInput = document.getElementById('tx-amount');
@@ -1473,9 +1516,8 @@
         `;
       }).join('');
 
-      // Filter riwayat transaksi lengkap
-      const filtered = transactions.filter(t => {
-        if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return false;
+      // Filter dasar non-bulan (pos, jenis, kategori, anggota, pencarian, rentang tanggal)
+      const baseFiltered = transactions.filter(t => {
         if (dateFrom && (!t.date || t.date < dateFrom)) return false;
         if (dateTo && (!t.date || t.date > dateTo)) return false;
 
@@ -1508,6 +1550,11 @@
           if (!haystack.includes(searchQuery)) return false;
         }
 
+        return true;
+      });
+
+      const filtered = baseFiltered.filter(t => {
+        if (monthFilter !== 'all' && !(t.date || '').startsWith(monthFilter)) return false;
         return true;
       });
 
@@ -1544,6 +1591,28 @@
         }
       });
 
+      // Hitung perbandingan bulan ini vs bulan lalu
+      const targetMonthKey = monthFilter !== 'all' ? monthFilter : getLocalToday().slice(0, 7);
+      const prevMonthKey = getPreviousMonthKey(targetMonthKey);
+      const prevMonthLabel = formatMonthLabel(prevMonthKey);
+
+      let currMonthIncome = 0;
+      let currMonthExpense = 0;
+      let prevMonthIncome = 0;
+      let prevMonthExpense = 0;
+
+      baseFiltered.forEach(t => {
+        const ym = String(t.date || '').slice(0, 7);
+        const amt = Number(t.amount) || 0;
+        if (ym === targetMonthKey) {
+          if (t.type === 'income') currMonthIncome += amt;
+          if (t.type === 'expense') currMonthExpense += amt;
+        } else if (ym === prevMonthKey) {
+          if (t.type === 'income') prevMonthIncome += amt;
+          if (t.type === 'expense') prevMonthExpense += amt;
+        }
+      });
+
       // Total Saldo Utuh = akumulasi seluruh pos (atau pos terfilter jika filter pos aktif)
       const totalAllPockets = Object.values(allTimePocketBalances).reduce((sum, item) => sum + item.balance, 0);
       const displayedBalance = pocketFilter === 'all'
@@ -1556,8 +1625,10 @@
         : `Pos terpilih • ${filtered.length} transaksi`;
       document.getElementById('stat-income').textContent = formatRp(income);
       document.getElementById('stat-income-sub').textContent = `${incCount} kali pemasukan`;
+      document.getElementById('stat-income-mom').innerHTML = buildMomComparisonText(currMonthIncome, prevMonthIncome, prevMonthLabel, 'income');
       document.getElementById('stat-expense').textContent = formatRp(expense);
       document.getElementById('stat-expense-sub').textContent = `${expCount} kali pengeluaran`;
+      document.getElementById('stat-expense-mom').innerHTML = buildMomComparisonText(currMonthExpense, prevMonthExpense, prevMonthLabel, 'expense');
 
       // Perbandingan Per Anggota (porsi pengeluaran & selisih)
       const memberList = Object.values(memberMap);
